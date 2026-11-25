@@ -1,17 +1,11 @@
 import {
   Component,
-  EventEmitter,
-  Input,
-  Output,
   ChangeDetectionStrategy,
-  ModelSignal,
-  model,
   input,
   inject,
   output,
 } from '@angular/core';
 import { TileComponent } from '../tile/tile.component';
-import { Tile } from '../../models/tile';
 import { Board } from '../../models/board';
 
 @Component({
@@ -24,8 +18,9 @@ import { Board } from '../../models/board';
 export class BoardComponent {
   highlightedTileIdx = input<number | undefined>();
   markedTiles = input<Array<number>>([]);
-
   highligtedTileIdxChange = output<number>();
+
+  board = inject(Board);
 
   calculateBackground(i: number): string {
     if (i === this.highlightedTileIdx()) {
