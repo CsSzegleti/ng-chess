@@ -9,43 +9,43 @@ export class QueenMoveGeneratorServcie extends AbstractMoveGeneratorService<Quee
   }
 
   possibleNewPositions(currentPosition: Position): Array<Move> {
-    const rook: Queen = this.getValidPiece(currentPosition) as Queen;
-    const moveHelper = this.moveHelperContext.getMoveHelper(rook.color);
+    const queen: Queen = this.getValidPiece(currentPosition) as Queen;
+    const moveHelper = this.moveHelperContext.getMoveHelper(queen.color);
 
-    let possibleIndexes: Array<Move> = [];
+    let possibleMoves: Array<Move> = [];
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveUp),
     );
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveDown),
     );
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveLeft),
     );
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveRight),
     );
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveDiagonalUpLeft),
     );
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveDiagonalUpRight),
     );
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveDiagonalDownRight),
     );
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveDiagonalDownLeft),
     );
 
-    return possibleIndexes;
+    return possibleMoves;
   }
 }

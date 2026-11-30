@@ -12,23 +12,23 @@ export class RookMoveGeneratorServcie extends AbstractMoveGeneratorService<Rook>
     const rook: Rook = this.getValidPiece(currentPosition) as Rook;
     const moveHelper = this.moveHelperContext.getMoveHelper(rook.color);
 
-    let possibleIndexes: Array<Move> = [];
+    let possibleMoves: Array<Move> = [];
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveUp),
     );
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveDown),
     );
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveLeft),
     );
 
-    possibleIndexes = possibleIndexes.concat(
+    possibleMoves = possibleMoves.concat(
       this.moveStraightLine(currentPosition, moveHelper.moveRight),
     );
-    return possibleIndexes;
+    return possibleMoves;
   }
 }
