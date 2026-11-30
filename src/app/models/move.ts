@@ -1,17 +1,22 @@
-import { BoardUtils } from '../util/board-utils';
 import { Piece } from './pieces/piece';
+import { Position } from './position';
 
 export class Move {
   public other?: Move;
 
   constructor(
-    public from?: number,
-    public to?: number,
+    public from?: Position,
+    public to?: Position,
     public piece?: Piece,
   ) {}
 
+  with(move: Move): Move {
+    this.other = move;
+    return this;
+  }
+
   toUCI(): string | undefined {
     if (this.from == undefined || this.to == undefined) return;
-    return `${BoardUtils.getFile(this.from)}${BoardUtils.getRank(this.from)}${BoardUtils.getFile(this.to)}${BoardUtils.getRank(this.to)}`;
+    return `${this.from.toString()}${this.to.toString()}`;
   }
 }

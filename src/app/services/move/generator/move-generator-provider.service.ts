@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { PawnMoveParserService } from './pawn-move-generator.service';
 import { BishopMoveGeneratorService } from './bishop-move-generator.service';
-import { MoveGeneratorService } from './move-generator.service';
+import { AbstractMoveGeneratorService } from './abstract-move-generator.service';
 import { Piece } from '../../../models/pieces/piece';
 import { Pawn } from '../../../models/pieces/pawn';
 import { Bishop } from '../../../models/pieces/bishop';
@@ -16,7 +16,7 @@ export class MoveGeneratorProviderService {
     private _bishopMoveParser: BishopMoveGeneratorService,
   ) { }
 
-  getMoveParserFor(piece: Piece): MoveGeneratorService<Piece> {
+  getMoveParserFor(piece: Piece): AbstractMoveGeneratorService<Piece> {
     if (piece instanceof Pawn) {
       return this._pawnMoveParser;
     } else if (piece instanceof Bishop) {

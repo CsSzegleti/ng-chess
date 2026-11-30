@@ -1,4 +1,5 @@
 import { Piece } from './pieces/piece';
+import { Position } from './position';
 import { Tile } from './tile';
 
 export class Board {
@@ -11,5 +12,10 @@ export class Board {
 
     this.tiles = _tiles;
     this.capturedPieces = [];
+  }
+
+  getPieceAt(position: Position | undefined): Piece | undefined {
+    if (!position) return;
+    return this.tiles[position.toBoardIndex()].piece;
   }
 }

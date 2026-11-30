@@ -10,44 +10,46 @@ import { Bishop } from '../models/pieces/bishop';
 import { Queen } from '../models/pieces/queen';
 import { King } from '../models/pieces/king';
 import { Pawn } from '../models/pieces/pawn';
+import { Position } from '../models/position';
+import { BoardFile } from '../enums/board-file';
 
 @Service()
 export class BoardInitializerService {
   private board = inject(Board);
   private moveExecutor = inject(MoveExecutorService);
   private moves: Array<Move> = [
-    new Move(undefined, 0, new Rook(Color.dark)),
-    new Move(undefined, 1, new Knight(Color.dark)),
-    new Move(undefined, 2, new Bishop(Color.dark)),
-    new Move(undefined, 3, new Queen(Color.dark)),
-    new Move(undefined, 4, new King(Color.dark)),
-    new Move(undefined, 5, new Bishop(Color.dark)),
-    new Move(undefined, 6, new Knight(Color.dark)),
-    new Move(undefined, 7, new Rook(Color.dark)),
-    new Move(undefined, 8, new Pawn(Color.dark)),
-    new Move(undefined, 9, new Pawn(Color.dark)),
-    new Move(undefined, 10, new Pawn(Color.dark)),
-    new Move(undefined, 11, new Pawn(Color.dark)),
-    new Move(undefined, 12, new Pawn(Color.dark)),
-    new Move(undefined, 13, new Pawn(Color.dark)),
-    new Move(undefined, 14, new Pawn(Color.dark)),
-    new Move(undefined, 15, new Pawn(Color.dark)),
-    new Move(undefined, 48, new Pawn(Color.light)),
-    new Move(undefined, 49, new Pawn(Color.light)),
-    new Move(undefined, 50, new Pawn(Color.light)),
-    new Move(undefined, 51, new Pawn(Color.light)),
-    new Move(undefined, 52, new Pawn(Color.light)),
-    new Move(undefined, 53, new Pawn(Color.light)),
-    new Move(undefined, 54, new Pawn(Color.light)),
-    new Move(undefined, 55, new Pawn(Color.light)),
-    new Move(undefined, 56, new Rook(Color.light)),
-    new Move(undefined, 57, new Knight(Color.light)),
-    new Move(undefined, 58, new Bishop(Color.light)),
-    new Move(undefined, 59, new Queen(Color.light)),
-    new Move(undefined, 60, new King(Color.light)),
-    new Move(undefined, 61, new Bishop(Color.light)),
-    new Move(undefined, 62, new Knight(Color.light)),
-    new Move(undefined, 63, new Rook(Color.light)),
+    new Move(undefined, new Position(BoardFile.a, 8), new Rook(Color.dark)),
+    new Move(undefined, new Position(BoardFile.b, 8), new Knight(Color.dark)),
+    new Move(undefined, new Position(BoardFile.c, 8), new Bishop(Color.dark)),
+    new Move(undefined, new Position(BoardFile.d, 8), new Queen(Color.dark)),
+    new Move(undefined, new Position(BoardFile.e, 8), new King(Color.dark)),
+    new Move(undefined, new Position(BoardFile.f, 8), new Bishop(Color.dark)),
+    new Move(undefined, new Position(BoardFile.g, 8), new Knight(Color.dark)),
+    new Move(undefined, new Position(BoardFile.h, 8), new Rook(Color.dark)),
+    new Move(undefined, new Position(BoardFile.a, 7), new Pawn(Color.dark)),
+    new Move(undefined, new Position(BoardFile.b, 7), new Pawn(Color.dark)),
+    new Move(undefined, new Position(BoardFile.c, 7), new Pawn(Color.dark)),
+    new Move(undefined, new Position(BoardFile.d, 7), new Pawn(Color.dark)),
+    new Move(undefined, new Position(BoardFile.e, 7), new Pawn(Color.dark)),
+    new Move(undefined, new Position(BoardFile.f, 7), new Pawn(Color.dark)),
+    new Move(undefined, new Position(BoardFile.g, 7), new Pawn(Color.dark)),
+    new Move(undefined, new Position(BoardFile.h, 7), new Pawn(Color.dark)),
+    new Move(undefined, new Position(BoardFile.a, 2), new Pawn(Color.light)),
+    new Move(undefined, new Position(BoardFile.b, 2), new Pawn(Color.light)),
+    new Move(undefined, new Position(BoardFile.c, 2), new Pawn(Color.light)),
+    new Move(undefined, new Position(BoardFile.d, 2), new Pawn(Color.light)),
+    new Move(undefined, new Position(BoardFile.e, 2), new Pawn(Color.light)),
+    new Move(undefined, new Position(BoardFile.f, 2), new Pawn(Color.light)),
+    new Move(undefined, new Position(BoardFile.g, 2), new Pawn(Color.light)),
+    new Move(undefined, new Position(BoardFile.h, 2), new Pawn(Color.light)),
+    new Move(undefined, new Position(BoardFile.a, 1), new Rook(Color.light)),
+    new Move(undefined, new Position(BoardFile.b, 1), new Knight(Color.light)),
+    new Move(undefined, new Position(BoardFile.c, 1), new Bishop(Color.light)),
+    new Move(undefined, new Position(BoardFile.d, 1), new Queen(Color.light)),
+    new Move(undefined, new Position(BoardFile.e, 1), new King(Color.light)),
+    new Move(undefined, new Position(BoardFile.f, 1), new Bishop(Color.light)),
+    new Move(undefined, new Position(BoardFile.g, 1), new Knight(Color.light)),
+    new Move(undefined, new Position(BoardFile.h, 1), new Rook(Color.light)),
   ];
 
   init() {

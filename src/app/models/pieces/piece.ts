@@ -10,4 +10,12 @@ export abstract class Piece {
   getAssetName(): string {
     return `${this.manifest}${this.color == Color.dark ? 'd' : 'l'}t45.svg`;
   }
+
+  isOpponent(other: Piece | undefined): boolean {
+    return this.color !== other?.color;
+  }
+
+  isFriendly(other: Piece): boolean {
+    return this.color === other.color;
+  }
 }
