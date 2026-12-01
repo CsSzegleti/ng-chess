@@ -70,18 +70,11 @@ export class PawnMoveParserService extends AbstractMoveGeneratorService<Pawn> {
       if (!lastMove) return;
       if (!isDoublePawnMove(lastMove)) return;
       if (lastMove.to?.rank !== currentPosition.rank) return;
-      const moveDirection: Direction = BoardUtils.isToLeft(
-        currentPosition,
-        lastMove.to!,
-        pawn.color,
-      )
-        ? moveHelper.moveDiagonalUpLeft
-        : moveHelper.moveDiagonalUpRight;
-      const newPosition = moveDirection(currentPosition);
-      const capture = new Move(currentPosition, newPosition, pawn);
-      capture.other = new Move(lastMove.to, undefined, lastMove.piece);
-
-      return capture;
+      if (Math.abs(lastMove.to.file - currentPosition.file) !== 1) return;
+      const newPosition = moveHelper.moveUp(lastMove.to);
+      return new Move(currentPosition, newPosition, pawn).with(
+        new Move(lastMove.to, undefined, lastMove.piece),
+      );
     };
 
     const simpleMove = moveUp();
