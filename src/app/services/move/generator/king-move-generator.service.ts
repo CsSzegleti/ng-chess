@@ -1,6 +1,8 @@
 import { BoardFile } from '../../../enums/board-file';
+import { Board } from '../../../models/board';
 import { Move } from '../../../models/move';
 import { King } from '../../../models/pieces/king';
+import { Rook } from '../../../models/pieces/rook';
 import { Position } from '../../../models/position';
 import { AbstractMoveGeneratorService } from './abstract-move-generator.service';
 
@@ -9,21 +11,21 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
     super(King);
   }
 
-  possibleNewPositions(currentPosition: Position): Array<Move> {
-    const king: King = this.getValidPiece(currentPosition) as King;
+  override possibleNewPositions(currentPosition: Position, board: Board): Array<Move> {
+    const king: King = this.getValidPiece(currentPosition, board) as King;
     const moveHelper = this.moveHelperContext.getMoveHelper(king.color);
 
-    const castleARook = (): Move | undefined => {
+    const castleLong = (): Move | undefined => {
       if (this.moveStack.hasMoved(king)) return;
 
       const rookPosition = new Position(BoardFile.a, currentPosition.rank);
-      const rook = this.board.getPieceAt(rookPosition);
-      if (!rook || this.moveStack.hasMoved(rook)) return;
+      const rook = board.getPieceAt(rookPosition);
+      if (!(rook instanceof Rook) || this.moveStack.hasMoved(rook)) return;
 
       let file = rookPosition.file + 1;
       while (file < currentPosition.file) {
         const intermediaryPosition = new Position(file, currentPosition.rank);
-        if (this.board.getPieceAt(intermediaryPosition)) return;
+        if (board.getPieceAt(intermediaryPosition)) return;
         file++;
       }
       return new Move(
@@ -38,19 +40,21 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
       );
     };
 
-    const castleHRook = (): Move | undefined => {
+    const castleShort = (): Move | undefined => {
       if (this.moveStack.hasMoved(king)) return;
 
       const rookPosition = new Position(BoardFile.h, currentPosition.rank);
-      const rook = this.board.getPieceAt(rookPosition);
-      if (!rook || this.moveStack.hasMoved(rook)) return;
+      const rook = board.getPieceAt(rookPosition);
+      if (!(rook instanceof Rook) || this.moveStack.hasMoved(rook)) return;
 
       let file = rookPosition.file - 1;
-      while (file < currentPosition.file) {
+      while (file > currentPosition.file) {
+        debugger
         const intermediaryPosition = new Position(file, currentPosition.rank);
-        if (this.board.getPieceAt(intermediaryPosition)) return;
+        if (board.getPieceAt(intermediaryPosition)) return;
         file--;
       }
+      debugger;
       return new Move(
         currentPosition,
         new Position(currentPosition.file + 2, currentPosition.rank),
@@ -77,7 +81,7 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
         const newPosition = direction(currentPosition);
         if (!newPosition) return;
         const move = new Move(currentPosition, newPosition, king);
-        const pieceInWay = this.board.getPieceAt(newPosition);
+        const pieceInWay = board.getPieceAt(newPosition);
         if (pieceInWay) {
           if (king.isOpponent(pieceInWay)) {
             return move.with(new Move(newPosition, undefined, pieceInWay));
@@ -88,8 +92,8 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
           return move;
         }
       })
-      .concat(castleARook())
-      .concat(castleHRook())
+      .concat(castleLong())
+      .concat(castleShort())
       .filter((move) => !!move);
   }
 }

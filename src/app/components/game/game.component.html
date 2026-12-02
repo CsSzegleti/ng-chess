@@ -1,6 +1,8 @@
 <app-board
-  [highlightedTileIdx]="highlightedTileIndex"
-  [markedTiles]="markedTileIndexes"
-  (highligtedTileIdxChange)="onHighlightedTileChange($event)"
+  [board]="board"
+  [(selectedPosition)]="selectedPosition"
+  (moveSelect)=onMoveSelect($event);
+  [possibleMoves]=movesForPosition()
+  [activePlayer]=currentPlayer()
 >
 </app-board>

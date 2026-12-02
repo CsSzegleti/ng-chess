@@ -7,7 +7,7 @@ export abstract class Piece {
     public manifest: string,
   ) {}
 
-  getAssetName(): string {
+  get assetName(): string {
     return `${this.manifest}${this.color == Color.dark ? 'd' : 'l'}t45.svg`;
   }
 

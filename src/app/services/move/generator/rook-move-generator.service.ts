@@ -1,3 +1,4 @@
+import { Board } from '../../../models/board';
 import { Move } from '../../../models/move';
 import { Rook } from '../../../models/pieces/rook';
 import { Position } from '../../../models/position';
@@ -8,26 +9,29 @@ export class RookMoveGeneratorServcie extends AbstractMoveGeneratorService<Rook>
     super(Rook);
   }
 
-  possibleNewPositions(currentPosition: Position): Array<Move> {
-    const rook: Rook = this.getValidPiece(currentPosition) as Rook;
+  override possibleNewPositions(
+    currentPosition: Position,
+    board: Board,
+  ): Array<Move> {
+    const rook: Rook = this.getValidPiece(currentPosition, board) as Rook;
     const moveHelper = this.moveHelperContext.getMoveHelper(rook.color);
 
     let possibleMoves: Array<Move> = [];
 
     possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, moveHelper.moveUp),
+      this.moveStraightLine(currentPosition, board, moveHelper.moveUp),
     );
 
     possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, moveHelper.moveDown),
+      this.moveStraightLine(currentPosition, board, moveHelper.moveDown),
     );
 
     possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, moveHelper.moveLeft),
+      this.moveStraightLine(currentPosition, board, moveHelper.moveLeft),
     );
 
     possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, moveHelper.moveRight),
+      this.moveStraightLine(currentPosition, board, moveHelper.moveRight),
     );
     return possibleMoves;
   }

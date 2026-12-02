@@ -1,55 +1,63 @@
 import { Service } from '@angular/core';
 import { Move } from '../../../models/move';
-import { inject } from '@angular/core';
 import { Board } from '../../../models/board';
 import { Piece } from '../../../models/pieces/piece';
 
 @Service()
 export class MoveExecutorService {
-  protected board = inject(Board);
+  execute(move: Move, board: Board) {
+    if (move.other) {
+      this.execute(move.other, board);
+    }
 
-  execute(move: Move) {
-    this.validate(move);
+    const pickUpPiece = (): Piece | undefined => {
+      if (move.from) {
+        const fromTile = board.getTileAt(move.from!);
+        const fromPiece = fromTile.piece;
+        fromTile.piece = undefined;
+        return fromPiece;
+      } else return move.piece;
+    };
 
-    const fromPiece = this.fromPieceToHand(move);
+    const fromPiece = pickUpPiece();
     if (!fromPiece) return;
-    const toTile = this.board.tiles[move.to!];
-    toTile.piece = fromPiece;
-  }
 
-  undo(move: Move) {
-    const fromTile = this.board.tiles[move.from!];
-    const toTile = this.board.tiles[move.to!];
-    const toPiece = toTile.piece;
-    if (!toPiece) return;
-
-    fromTile.piece = toPiece;
-    toTile.piece = undefined;
-  }
-
-  protected fromPieceToHand(move: Move): Piece | undefined {
-    let fromPiece;
-    if (move.from == undefined) {
-      fromPiece = move.piece;
-    } else {
-      const fromTile = this.board.tiles[move.from];
-      fromPiece = fromTile.piece;
-      fromTile.piece = undefined;
-
-      if (fromPiece != move.piece) {
-        move.piece = fromPiece;
+    const movePiece = () => {
+      if (move.to) {
+        const toTile = board.getTileAt(move.to);
+        toTile.piece = fromPiece;
+      } else {
+        board.capturedPieces.push(fromPiece);
       }
-    }
+    };
 
-    return fromPiece;
+    movePiece();
   }
 
-  protected validate(move: Move) {
-    if (move.to == undefined) {
-      throw new Error('invalid move; nowhere to move.');
-    }
-    if (move.to && (move.to < 0 || move.to >= 64)) {
-      throw new Error('Invalid location.');
+  undo(move: Move, board: Board) {
+    const pickUpPiece = (): Piece | undefined => {
+      if (move.to) {
+        const toTile = board.getTileAt(move.to);
+        const toPiece = toTile.piece;
+        toTile.piece = undefined;
+        return toPiece;
+      } else {
+        return board.capturedPieces.pop();
+      }
+    };
+
+    const piece = pickUpPiece();
+    if (!piece) return;
+
+    const movePiece = () => {
+      const fromTile = board.getTileAt(move.from!);
+      fromTile.piece = piece;
+    };
+
+    movePiece();
+
+    if (move.other) {
+      this.undo(move.other, board);
     }
   }
 }

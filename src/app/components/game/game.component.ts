@@ -1,17 +1,24 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Tile } from '../../models/tile';
-import { Color } from '../../enums/color';
-import { Bishop } from '../../models/pieces/bishop';
-import { King } from '../../models/pieces/king';
-import { Knight } from '../../models/pieces/knight';
-import { Pawn } from '../../models/pieces/pawn';
-import { Queen } from '../../models/pieces/queen';
-import { Rook } from '../../models/pieces/rook';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  signal,
+  computed,
+  AfterViewInit,
+  OnInit,
+  model,
+} from '@angular/core';
 import { BoardComponent } from '../board/board.component';
-import { GameService } from '../../services/game.service';
-import { MoveGeneratorProviderService } from '../../services/move/generator/move-generator-provider.service';
-import { BoardInitializerService } from '../../services/board-initializer.service';
+import { MoveGeneratorContext } from '../../services/move/generator/move-generator-context';
 import { Board } from '../../models/board';
+import { Position } from '../../models/position';
+import { Move } from '../../models/move';
+import { Piece } from '../../models/pieces/piece';
+import { MoveExecutorService } from '../../services/move/executor/move-executor.service';
+import { MoveStack } from '../../models/move-stack';
+import { Player } from '../../models/player';
+import { Color } from '../../enums/color';
+import { BoardInitializerService } from '../../services/board-initializer.service';
 
 @Component({
   selector: 'app-game',
@@ -20,59 +27,65 @@ import { Board } from '../../models/board';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './game.component.scss',
 })
-export class GameComponent {
-  gameService: GameService = inject(GameService);
-  moveGeneratorProvider: MoveGeneratorProviderService = inject(
-    MoveGeneratorProviderService,
+export class GameComponent implements OnInit, AfterViewInit {
+  moveGeneratorProvider = inject(MoveGeneratorContext);
+  moveExecutor = inject(MoveExecutorService);
+  moveStack = inject(MoveStack);
+  boardInitializer = inject(BoardInitializerService);
+
+  private players = [new Player(Color.light), new Player(Color.dark)];
+
+  private currentPlayerIdx = signal(0);
+
+  protected currentPlayer = computed(
+    () => this.players[this.currentPlayerIdx()],
   );
-  boardInitializer: BoardInitializerService = inject(BoardInitializerService);
-  protected board = inject(Board);
+
+  protected board = new Board();
+  selectedPosition = model<Position | undefined>(undefined);
+  possibleMoves: Map<Piece, Array<Move>> = new Map();
+
+  movesForPosition = computed(() => {
+    const activePiece = this.board.getPieceAt(this.selectedPosition());
+    if (!activePiece) return [];
+
+    return this.possibleMoves.get(activePiece) ?? [];
+  });
 
   constructor() {}
 
-  highlightedTileIndex?: number = undefined;
-
-  markedTileIndexes: Array<number> = [];
-
-  onHighlightedTileChange(tileIndex: number) {
-    const tile = this.board.tiles[tileIndex];
-    if (this.highlightedTileIndex === tileIndex) {
-      this.highlightedTileIndex = undefined;
-      this.markedTileIndexes = [];
-      return;
-    }
-
-    if (!tile.piece && !this.highlightedTileIndex) {
-      return;
-    }
-
-    if (!this.highlightedTileIndex) {
-      this.highlightedTileIndex = tileIndex;
-      const highlightedPiece = this.tiles[this.highlightedTileIndex].piece;
-
-      if (highlightedPiece) {
-        this.markedTileIndexes = this.moveGeneratorProvider
-          .getMoveParserFor(highlightedPiece)
-          .possibleNewPositions(this.tiles, this.highlightedTileIndex).map((move) => move.to).filter((move) => move.to)
-      }
-      return;
-    }
-
-    this.movePiece(this.highlightedTileIndex, tileIndex);
-    this.highlightedTileIndex = undefined;
-    this.markedTileIndexes = [];
+  ngOnInit(): void {
+    this.boardInitializer.init(this.board);
   }
 
-  private movePiece(fromIndex: number, toIndex: number) {
-    let fromTile = this.tiles[fromIndex];
-    let toTile = this.tiles[toIndex];
+  ngAfterViewInit(): void {
+    this.updatePossibleMoves();
+  }
 
-    if (!fromTile.piece) {
-      return;
-    }
+  private updatePossibleMoves() {
+    this.possibleMoves = new Map();
+    this.board.tiles.forEach((tile, index) => {
+      const piece = tile.piece;
+      if (piece && piece.color === this.currentPlayer().color) {
+        const moveGenerator =
+          this.moveGeneratorProvider.getMoveGeneratorFor(piece);
+        this.possibleMoves.set(
+          tile.piece!,
+          moveGenerator.possibleNewPositions(Position.from(index), this.board),
+        );
+      }
+    });
+  }
 
-    toTile.piece = fromTile.piece;
-    toTile.piece.position = toIndex;
-    fromTile.piece = undefined;
+  protected onMoveSelect(move: Move) {
+    this.moveExecutor.execute(move, this.board);
+    this.selectedPosition.set(undefined);
+    this.moveStack.push(move);
+    this.nextPlayer();
+  }
+
+  private nextPlayer() {
+    this.currentPlayerIdx.update((value) => (value + 1) % this.players.length);
+    this.updatePossibleMoves();
   }
 }

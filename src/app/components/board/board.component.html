@@ -1,15 +1,16 @@
 <div class="grid">
-  @for (tile of board.tiles; track $index; let idx = $index) {
+  @for (tile of board().tiles; track $index; let idx = $index) {
+    @let position = getTilePosition(idx);
     <app-tile
-      [isMarked]="this.markedTiles().includes(idx)"
+      [isMarked]="isMarkedPosition(position)"
       [color]="calculateBackground(idx)"
-      (click)="this.highligtedTileIdxChange.emit(idx)"
+      (click)="onTileClick(position)"
     >
       @if (tile.piece) {
         <div>
           <img
-            src="pieces/{{ tile.piece.getAssetName() }}"
-            alt="{{ tile.piece.getAssetName() }}"
+            [src]="`pieces/${tile.piece.assetName}`"
+            [alt]="`${tile.piece.assetName}`"
           />
         </div>
       }

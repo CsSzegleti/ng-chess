@@ -15,7 +15,6 @@ import { BoardFile } from '../enums/board-file';
 
 @Service()
 export class BoardInitializerService {
-  private board = inject(Board);
   private moveExecutor = inject(MoveExecutorService);
   private moves: Array<Move> = [
     new Move(undefined, new Position(BoardFile.a, 8), new Rook(Color.dark)),
@@ -52,15 +51,15 @@ export class BoardInitializerService {
     new Move(undefined, new Position(BoardFile.h, 1), new Rook(Color.light)),
   ];
 
-  init() {
-    this.resetBoard();
+  init(board: Board) {
+    this.resetBoard(board);
     for (const move of this.moves) {
-      this.moveExecutor.execute(move);
+      this.moveExecutor.execute(move, board);
     }
   }
 
-  private resetBoard() {
-    this.board.capturedPieces = [];
-    this.board.tiles.forEach((tile) => (tile.piece = undefined));
+  private resetBoard(board: Board) {
+    board.capturedPieces = [];
+    board.tiles.forEach((tile) => (tile.piece = undefined));
   }
 }

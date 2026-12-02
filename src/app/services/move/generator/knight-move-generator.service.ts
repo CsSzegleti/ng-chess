@@ -1,12 +1,16 @@
+import { Board } from '../../../models/board';
 import { Move } from '../../../models/move';
 import { Knight } from '../../../models/pieces/knight';
 import { Position } from '../../../models/position';
 import { Direction } from '../../../util/move/move-helper';
 import { AbstractMoveGeneratorService } from './abstract-move-generator.service';
 
-export class KnightMoveGeneratorStervice extends AbstractMoveGeneratorService<Knight> {
-  override possibleNewPositions(currentPosition: Position): Array<Move> {
-    const knight: Knight = this.getValidPiece(currentPosition);
+export class KnightMoveGeneratorService extends AbstractMoveGeneratorService<Knight> {
+  constructor() {
+    super(Knight);
+  }
+  override possibleNewPositions(currentPosition: Position, board: Board): Array<Move> {
+    const knight: Knight = this.getValidPiece(currentPosition, board);
     const moveHelper = this.moveHelperContext.getMoveHelper(knight.color);
 
     const moveInSequence = (
@@ -17,9 +21,10 @@ export class KnightMoveGeneratorStervice extends AbstractMoveGeneratorService<Kn
       let i = 0;
       while (i < directions.length && newPosition) {
         newPosition = directions[i](newPosition);
+        i++;
       }
 
-      const destPiece = this.board.getPieceAt(newPosition);
+      const destPiece = board.getPieceAt(newPosition);
 
       if (destPiece && knight.isFriendly(destPiece)) return;
 
@@ -39,7 +44,7 @@ export class KnightMoveGeneratorStervice extends AbstractMoveGeneratorService<Kn
       .map((seq) => {
         const newPosition = moveInSequence(...seq);
         const move = new Move(currentPosition, newPosition, knight);
-        const destinationPiece = this.board.getPieceAt(newPosition);
+        const destinationPiece = board.getPieceAt(newPosition);
 
         return destinationPiece
           ? move.with(new Move(newPosition, undefined, destinationPiece))

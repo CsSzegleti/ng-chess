@@ -2,23 +2,22 @@ import { Piece } from '../../../models/pieces/piece';
 import { Color } from '../../../enums/color';
 import { Move } from '../../../models/move';
 import { inject } from '@angular/core';
-import { Board } from '../../../models/board';
 import { MoveStack } from '../../../models/move-stack';
 import { MoveHelperContext } from '../../../util/move/move-helper-context';
 import { Direction } from '../../../util/move/move-helper';
 import { Position } from '../../../models/position';
+import { Board } from '../../../models/board';
 
 export abstract class AbstractMoveGeneratorService<P extends Piece> {
-  protected board = inject(Board);
   protected moveStack = inject(MoveStack);
   protected moveHelperContext = inject(MoveHelperContext);
 
-  constructor(private pieceType: new (color: Color) => P) {}
+  constructor(public pieceType: new (color: Color) => P) {}
 
-  abstract possibleNewPositions(currentPosition: Position): Array<Move>;
+  abstract possibleNewPositions(currentPosition: Position, board: Board): Array<Move>;
 
-  getValidPiece(currentPosition: Position): Piece {
-    const piece = this.getPiece(currentPosition);
+  getValidPiece(currentPosition: Position, board: Board): Piece {
+    const piece = this.getPiece(currentPosition, board);
     if (!this.isValidPiece(piece)) {
       throw new Error('Not the expected piece!');
     }
@@ -26,8 +25,8 @@ export abstract class AbstractMoveGeneratorService<P extends Piece> {
     return piece;
   }
 
-  private getPiece(currentPosition: Position): Piece {
-    const piece = this.board.getPieceAt(currentPosition);
+  private getPiece(currentPosition: Position, board: Board): Piece {
+    const piece = board.getPieceAt(currentPosition);
 
     if (!piece) {
       throw new Error('There is no piece on that location!');
@@ -38,23 +37,24 @@ export abstract class AbstractMoveGeneratorService<P extends Piece> {
 
   moveStraightLine(
     currentPosition: Position,
+    board: Board,
     direction: Direction,
   ): Array<Move> {
-    const piece = this.getValidPiece(currentPosition);
+    const piece = this.getValidPiece(currentPosition, board);
     let newPosition: Position | undefined = direction(currentPosition);
     let possibleMoves: Array<Move> = [];
     if (newPosition == undefined) return [];
-    let pieceInWay = this.board.getPieceAt(newPosition);
+    let pieceInWay = board.getPieceAt(newPosition);
 
     while (newPosition != undefined && !pieceInWay) {
-      pieceInWay = this.board.getPieceAt(newPosition);
       possibleMoves.push(new Move(currentPosition, newPosition, piece));
       newPosition = direction(newPosition);
+      pieceInWay = board.getPieceAt(newPosition);
     }
 
     if (
       pieceInWay &&
-      !this.getValidPiece(currentPosition).isFriendly(pieceInWay)
+      !this.getValidPiece(currentPosition, board).isFriendly(pieceInWay)
     ) {
       const capture = new Move(currentPosition, newPosition, piece).with(
         new Move(newPosition, undefined, pieceInWay),
