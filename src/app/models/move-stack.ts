@@ -1,25 +1,32 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Move } from './move';
 import { Piece } from './pieces/piece';
 
 @Injectable({ providedIn: 'root' })
 export class MoveStack {
-  private moves: Array<Move> = [];
+  private moves = signal<Array<Move>>([]);
+
+  list() {
+    return this.moves();
+  }
+
   push(move: Move) {
-    this.moves.push(move)
+    this.moves.set([...this.moves(), move]);
   }
 
   pop(): Move | undefined {
-    return this.moves.pop()
+    const lastMove =  this.moves().pop();
+    this.moves.set([...this.moves()]);
+    return lastMove;
   }
 
   last(): Move | undefined {
     const last = this.moves.length - 1;
     if (last < 0) return;
-    return this.moves[last];
+    return this.moves()[last];
   }
 
   hasMoved(piece: Piece): boolean {
-    return !!this.moves.find((move) => move.piece === piece);
+    return !!this.moves().find((move) => move.piece === piece);
   }
 }

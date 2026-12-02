@@ -49,12 +49,10 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
 
       let file = rookPosition.file - 1;
       while (file > currentPosition.file) {
-        debugger
         const intermediaryPosition = new Position(file, currentPosition.rank);
         if (board.getPieceAt(intermediaryPosition)) return;
         file--;
       }
-      debugger;
       return new Move(
         currentPosition,
         new Position(currentPosition.file + 2, currentPosition.rank),

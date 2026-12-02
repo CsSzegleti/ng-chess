@@ -67,11 +67,9 @@ export class GameComponent implements OnInit, AfterViewInit {
     this.board.tiles.forEach((tile, index) => {
       const piece = tile.piece;
       if (piece && piece.color === this.currentPlayer().color) {
-        const moveGenerator =
-          this.moveGeneratorProvider.getMoveGeneratorFor(piece);
         this.possibleMoves.set(
           tile.piece!,
-          moveGenerator.possibleNewPositions(Position.from(index), this.board),
+          this.moveGeneratorProvider.getValidMoves(Position.from(index), this.board),
         );
       }
     });

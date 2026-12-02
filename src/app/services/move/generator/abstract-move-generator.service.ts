@@ -16,7 +16,7 @@ export abstract class AbstractMoveGeneratorService<P extends Piece> {
 
   abstract possibleNewPositions(currentPosition: Position, board: Board): Array<Move>;
 
-  getValidPiece(currentPosition: Position, board: Board): Piece {
+  protected getValidPiece(currentPosition: Position, board: Board): Piece {
     const piece = this.getPiece(currentPosition, board);
     if (!this.isValidPiece(piece)) {
       throw new Error('Not the expected piece!');
@@ -25,17 +25,7 @@ export abstract class AbstractMoveGeneratorService<P extends Piece> {
     return piece;
   }
 
-  private getPiece(currentPosition: Position, board: Board): Piece {
-    const piece = board.getPieceAt(currentPosition);
-
-    if (!piece) {
-      throw new Error('There is no piece on that location!');
-    }
-
-    return piece;
-  }
-
-  moveStraightLine(
+  protected moveStraightLine(
     currentPosition: Position,
     board: Board,
     direction: Direction,
@@ -63,6 +53,16 @@ export abstract class AbstractMoveGeneratorService<P extends Piece> {
     }
 
     return possibleMoves;
+  }
+
+  private getPiece(currentPosition: Position, board: Board): Piece {
+    const piece = board.getPieceAt(currentPosition);
+
+    if (!piece) {
+      throw new Error('There is no piece on that location!');
+    }
+
+    return piece;
   }
 
   private isValidPiece(piece: Piece): boolean {
