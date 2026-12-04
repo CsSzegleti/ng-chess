@@ -14,7 +14,7 @@ export abstract class AbstractMoveGeneratorService<P extends Piece> {
 
   constructor(public pieceType: new (color: Color) => P) {}
 
-  abstract possibleNewPositions(currentPosition: Position, board: Board): Array<Move>;
+  abstract possibleNewPositions(params: {currentPosition: Position, board: Board, opponentCurrentMoves: Array<Move> | undefined}): Array<Move>;
 
   protected getValidPiece(currentPosition: Position, board: Board): Piece {
     const piece = this.getPiece(currentPosition, board);

@@ -10,45 +10,52 @@ export class PawnMoveGeneratorService extends AbstractMoveGeneratorService<Pawn>
     super(Pawn);
   }
 
-  override possibleNewPositions(currentPosition: Position, board: Board): Array<Move> {
-    const pawn: Pawn = this.getValidPiece(currentPosition, board) as Pawn;
+  override possibleNewPositions(params: {
+    currentPosition: Position;
+    board: Board;
+  }): Array<Move> {
+    const pawn: Pawn = this.getValidPiece(
+      params.currentPosition,
+      params.board,
+    ) as Pawn;
     const moveHelper = this.moveHelperContext.getMoveHelper(pawn.color);
 
     const possibleMoves: Array<Move> = [];
 
     const moveUp = (): Move | undefined => {
-      const newPosition: Position | undefined =
-        moveHelper.moveUp(currentPosition);
+      const newPosition: Position | undefined = moveHelper.moveUp(
+        params.currentPosition,
+      );
       if (!newPosition) return;
-      if (board.getPieceAt(newPosition)) return;
+      if (params.board.getPieceAt(newPosition)) return;
 
-      return new Move(currentPosition, newPosition, pawn);
+      return new Move(params.currentPosition, newPosition, pawn);
     };
 
     const moveDoubleUp = (): Move | undefined => {
       if (this.moveStack.hasMoved(pawn)) return;
 
       let i = 0;
-      let newPosition: Position | undefined = currentPosition;
+      let newPosition: Position | undefined = params.currentPosition;
 
       while (i < 2 && newPosition) {
         newPosition = moveHelper.moveUp(newPosition);
         if (!newPosition) return;
-        if (board.getPieceAt(newPosition)) return;
+        if (params.board.getPieceAt(newPosition)) return;
         i++;
       }
 
-      return new Move(currentPosition, newPosition, pawn);
+      return new Move(params.currentPosition, newPosition, pawn);
     };
 
     const checkCapture = (move: Direction): Move | undefined => {
-      const newPosition = move(currentPosition);
+      const newPosition = move(params.currentPosition);
 
       if (!newPosition) return;
-      const pieceToCapture = board.getPieceAt(newPosition);
+      const pieceToCapture = params.board.getPieceAt(newPosition);
       if (!pieceToCapture || pawn.isFriendly(pieceToCapture)) return;
 
-      const capture = new Move(currentPosition, newPosition, pawn);
+      const capture = new Move(params.currentPosition, newPosition, pawn);
       capture.other = new Move(newPosition, undefined, pieceToCapture);
 
       return capture;
@@ -65,10 +72,11 @@ export class PawnMoveGeneratorService extends AbstractMoveGeneratorService<Pawn>
 
       if (!lastMove) return;
       if (!isDoublePawnMove(lastMove)) return;
-      if (lastMove.to?.rank !== currentPosition.rank) return;
-      if (Math.abs(lastMove.to.file - currentPosition.file) !== 1) return;
+      if (lastMove.to?.rank !== params.currentPosition.rank) return;
+      if (Math.abs(lastMove.to.file - params.currentPosition.file) !== 1)
+        return;
       const newPosition = moveHelper.moveUp(lastMove.to);
-      return new Move(currentPosition, newPosition, pawn).with(
+      return new Move(params.currentPosition, newPosition, pawn).with(
         new Move(lastMove.to, undefined, lastMove.piece),
       );
     };

@@ -9,43 +9,25 @@ export class BishopMoveGeneratorService extends AbstractMoveGeneratorService<Bis
     super(Bishop);
   }
 
-  override possibleNewPositions(currentPosition: Position, board: Board): Array<Move> {
-    const bishop: Bishop = this.getValidPiece(currentPosition, board) as Bishop;
+  override possibleNewPositions(params: {
+    currentPosition: Position;
+    board: Board;
+  }): Array<Move> {
+    const bishop: Bishop = this.getValidPiece(
+      params.currentPosition,
+      params.board,
+    ) as Bishop;
     const moveHelper = this.moveHelperContext.getMoveHelper(bishop.color);
 
-    let possibleIndexes: Array<Move> = [];
-
-    possibleIndexes = possibleIndexes.concat(
-      this.moveStraightLine(
-        currentPosition,
-        board,
-        moveHelper.moveDiagonalUpLeft,
-      ),
-    );
-
-    possibleIndexes = possibleIndexes.concat(
-      this.moveStraightLine(
-        currentPosition,
-        board,
-        moveHelper.moveDiagonalUpRight,
-      ),
-    );
-
-    possibleIndexes = possibleIndexes.concat(
-      this.moveStraightLine(
-        currentPosition,
-        board,
-        moveHelper.moveDiagonalDownRight,
-      ),
-    );
-
-    possibleIndexes = possibleIndexes.concat(
-      this.moveStraightLine(
-        currentPosition,
-        board,
-        moveHelper.moveDiagonalDownLeft,
-      ),
-    );
-    return possibleIndexes;
+    return [
+      moveHelper.moveDiagonalUpLeft,
+      moveHelper.moveDiagonalUpRight,
+      moveHelper.moveDiagonalDownRight,
+      moveHelper.moveDiagonalDownLeft,
+    ]
+      .map((direction) =>
+        this.moveStraightLine(params.currentPosition, params.board, direction),
+      )
+      .flat();
   }
 }

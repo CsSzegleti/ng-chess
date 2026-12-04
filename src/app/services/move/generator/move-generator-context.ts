@@ -5,10 +5,9 @@ import { MOVE_GENERATOR_TOKEN } from '../../../app.config';
 import { Position } from '../../../models/position';
 import { Board } from '../../../models/board';
 import { Move } from '../../../models/move';
-import { MoveExecutorService } from '../executor/move-executor.service';
-import { BoardInitializerService } from '../../board-initializer.service';
 import { CheckCheckerService } from '../../check-checker.service';
-import { MoveStack } from '../../../models/move-stack';
+import { Color } from '../../../enums/color';
+import { MoveTesterService } from '../executor/move-tester.service';
 
 @Injectable({
   providedIn: 'root',
@@ -16,10 +15,8 @@ import { MoveStack } from '../../../models/move-stack';
 export class MoveGeneratorContext {
   private moveGenerators: Array<AbstractMoveGeneratorService<any>> =
     inject(MOVE_GENERATOR_TOKEN);
-  private moveExecutor = inject(MoveExecutorService);
-  private boardInitializer = inject(BoardInitializerService);
   private checkChecker = inject(CheckCheckerService);
-  private moveStack = inject(MoveStack);
+  private moveTester = inject(MoveTesterService);
 
   constructor() {}
 
@@ -32,34 +29,48 @@ export class MoveGeneratorContext {
     return moveGenerator;
   }
 
+  private getOpponentPossibleMoves(color: Color, board: Board): Array<Move> {
+    let opponentMoves: Array<Move> = [];
+    board.tiles.forEach((_, i) => {
+      const position = Position.from(i);
+      const piece = board.getPieceAt(position);
+      if (piece && piece.color === color * -1) {
+        const moveGenerator = this.getMoveGeneratorFor(piece);
+        opponentMoves = opponentMoves.concat(
+          moveGenerator.possibleNewPositions({
+            currentPosition: position,
+            board,
+            opponentCurrentMoves: undefined,
+          }),
+        );
+      }
+    });
+
+    return opponentMoves;
+  }
+
   getValidMoves(currentPosition: Position, board: Board): Array<Move> {
-    const piece = board.getPieceAt(currentPosition);
-    if (!piece) return [];
-    const moveGenerator = this.getMoveGeneratorFor(piece);
-    const moves = moveGenerator.possibleNewPositions(currentPosition, board);
+    const currentPiece = board.getPieceAt(currentPosition);
+    if (!currentPiece) return [];
+    const moveGenerator = this.getMoveGeneratorFor(currentPiece);
+    const moves = moveGenerator.possibleNewPositions({
+      currentPosition,
+      board,
+      opponentCurrentMoves: this.getOpponentPossibleMoves(
+        currentPiece.color,
+        board,
+      ),
+    });
 
     return moves.filter((move) => {
-      const sandboxBoard = new Board();
-      this.boardInitializer.init(sandboxBoard);
-      this.moveStack
-        .list()
-        .forEach((move) => this.moveExecutor.execute(move, sandboxBoard));
-      this.moveExecutor.execute(move, sandboxBoard);
+      const sandboxBoard = this.moveTester.play(move);
+      const opponentMoves = this.getOpponentPossibleMoves(currentPiece.color, sandboxBoard)
 
-      let allMoves: Array<Move> = [];
-      sandboxBoard.tiles.forEach((_, i) => {
-        const position = Position.from(i);
-        const piece = sandboxBoard.getPieceAt(position);
-        if (piece) {
-          const moveGenerator = this.getMoveGeneratorFor(piece);
-          allMoves = allMoves.concat(
-            moveGenerator.possibleNewPositions(position, sandboxBoard),
-          );
-        }
+      return !this.checkChecker.isChecked({
+        color: currentPiece.color,
+        opponentMoves: opponentMoves,
+        board: sandboxBoard,
       });
-
-
-      return !this.checkChecker.isChecked(piece.color, allMoves);
     });
   }
 }

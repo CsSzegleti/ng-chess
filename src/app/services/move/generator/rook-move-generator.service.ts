@@ -9,30 +9,25 @@ export class RookMoveGeneratorServcie extends AbstractMoveGeneratorService<Rook>
     super(Rook);
   }
 
-  override possibleNewPositions(
-    currentPosition: Position,
-    board: Board,
-  ): Array<Move> {
-    const rook: Rook = this.getValidPiece(currentPosition, board) as Rook;
+  override possibleNewPositions(params: {
+    currentPosition: Position;
+    board: Board;
+  }): Array<Move> {
+    const rook: Rook = this.getValidPiece(
+      params.currentPosition,
+      params.board,
+    ) as Rook;
     const moveHelper = this.moveHelperContext.getMoveHelper(rook.color);
 
-    let possibleMoves: Array<Move> = [];
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, board, moveHelper.moveUp),
-    );
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, board, moveHelper.moveDown),
-    );
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, board, moveHelper.moveLeft),
-    );
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, board, moveHelper.moveRight),
-    );
-    return possibleMoves;
+    return [
+      moveHelper.moveUp,
+      moveHelper.moveDown,
+      moveHelper.moveLeft,
+      moveHelper.moveRight,
+    ]
+      .map((direction) =>
+        this.moveStraightLine(params.currentPosition, params.board, direction),
+      )
+      .flat();
   }
 }

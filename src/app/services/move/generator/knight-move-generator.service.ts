@@ -9,14 +9,20 @@ export class KnightMoveGeneratorService extends AbstractMoveGeneratorService<Kni
   constructor() {
     super(Knight);
   }
-  override possibleNewPositions(currentPosition: Position, board: Board): Array<Move> {
-    const knight: Knight = this.getValidPiece(currentPosition, board);
+  override possibleNewPositions(params: {
+    currentPosition: Position;
+    board: Board;
+  }): Array<Move> {
+    const knight: Knight = this.getValidPiece(
+      params.currentPosition,
+      params.board,
+    );
     const moveHelper = this.moveHelperContext.getMoveHelper(knight.color);
 
     const moveInSequence = (
       ...directions: Direction[]
     ): Position | undefined => {
-      let newPosition: Position | undefined = currentPosition;
+      let newPosition: Position | undefined = params.currentPosition;
 
       let i = 0;
       while (i < directions.length && newPosition) {
@@ -24,7 +30,7 @@ export class KnightMoveGeneratorService extends AbstractMoveGeneratorService<Kni
         i++;
       }
 
-      const destPiece = board.getPieceAt(newPosition);
+      const destPiece = params.board.getPieceAt(newPosition);
 
       if (destPiece && knight.isFriendly(destPiece)) return;
 
@@ -43,8 +49,8 @@ export class KnightMoveGeneratorService extends AbstractMoveGeneratorService<Kni
     ]
       .map((seq) => {
         const newPosition = moveInSequence(...seq);
-        const move = new Move(currentPosition, newPosition, knight);
-        const destinationPiece = board.getPieceAt(newPosition);
+        const move = new Move(params.currentPosition, newPosition, knight);
+        const destinationPiece = params.board.getPieceAt(newPosition);
 
         return destinationPiece
           ? move.with(new Move(newPosition, undefined, destinationPiece))

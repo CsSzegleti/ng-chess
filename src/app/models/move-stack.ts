@@ -11,17 +11,17 @@ export class MoveStack {
   }
 
   push(move: Move) {
-    this.moves.set([...this.moves(), move]);
+    this.moves.update((prev) => [...prev, move]);
   }
 
   pop(): Move | undefined {
-    const lastMove =  this.moves().pop();
-    this.moves.set([...this.moves()]);
+    const lastMove = this.moves().pop();
+    this.moves.update((prev) => [...prev]);
     return lastMove;
   }
 
   last(): Move | undefined {
-    const last = this.moves.length - 1;
+    const last = this.moves().length - 1;
     if (last < 0) return;
     return this.moves()[last];
   }

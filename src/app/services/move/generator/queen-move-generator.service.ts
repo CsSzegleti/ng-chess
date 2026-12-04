@@ -9,63 +9,29 @@ export class QueenMoveGeneratorServcie extends AbstractMoveGeneratorService<Quee
     super(Queen);
   }
 
-  override possibleNewPositions(
-    currentPosition: Position,
-    board: Board,
-  ): Array<Move> {
-    const queen: Queen = this.getValidPiece(currentPosition, board) as Queen;
+  override possibleNewPositions(params: {
+    currentPosition: Position;
+    board: Board;
+  }): Array<Move> {
+    const queen: Queen = this.getValidPiece(
+      params.currentPosition,
+      params.board,
+    ) as Queen;
     const moveHelper = this.moveHelperContext.getMoveHelper(queen.color);
 
-    let possibleMoves: Array<Move> = [];
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, board, moveHelper.moveUp),
-    );
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, board, moveHelper.moveDown),
-    );
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, board, moveHelper.moveLeft),
-    );
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(currentPosition, board, moveHelper.moveRight),
-    );
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(
-        currentPosition,
-        board,
-        moveHelper.moveDiagonalUpLeft,
-      ),
-    );
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(
-        currentPosition,
-        board,
-        moveHelper.moveDiagonalUpRight,
-      ),
-    );
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(
-        currentPosition,
-        board,
-        moveHelper.moveDiagonalDownRight,
-      ),
-    );
-
-    possibleMoves = possibleMoves.concat(
-      this.moveStraightLine(
-        currentPosition,
-        board,
-        moveHelper.moveDiagonalDownLeft,
-      ),
-    );
-
-    return possibleMoves;
+    return [
+      moveHelper.moveUp,
+      moveHelper.moveDown,
+      moveHelper.moveLeft,
+      moveHelper.moveRight,
+      moveHelper.moveDiagonalUpLeft,
+      moveHelper.moveDiagonalUpRight,
+      moveHelper.moveDiagonalDownRight,
+      moveHelper.moveDiagonalDownLeft,
+    ]
+      .map((direction) =>
+        this.moveStraightLine(params.currentPosition, params.board, direction),
+      )
+      .flat();
   }
 }

@@ -5,36 +5,89 @@ import { King } from '../../../models/pieces/king';
 import { Rook } from '../../../models/pieces/rook';
 import { Position } from '../../../models/position';
 import { AbstractMoveGeneratorService } from './abstract-move-generator.service';
+import { CheckCheckerService } from '../../check-checker.service';
+import { MoveTesterService } from '../executor/move-tester.service';
+import { inject } from '@angular/core';
 
 export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King> {
+  protected checkChecker = inject(CheckCheckerService);
+  protected moveTester = inject(MoveTesterService);
+
   constructor() {
     super(King);
   }
 
-  override possibleNewPositions(currentPosition: Position, board: Board): Array<Move> {
-    const king: King = this.getValidPiece(currentPosition, board) as King;
+  override possibleNewPositions(params: {
+    currentPosition: Position;
+    board: Board;
+    opponentCurrentMoves: Array<Move> | undefined;
+  }): Array<Move> {
+    const king: King = this.getValidPiece(
+      params.currentPosition,
+      params.board,
+    ) as King;
     const moveHelper = this.moveHelperContext.getMoveHelper(king.color);
 
     const castleLong = (): Move | undefined => {
       if (this.moveStack.hasMoved(king)) return;
 
-      const rookPosition = new Position(BoardFile.a, currentPosition.rank);
-      const rook = board.getPieceAt(rookPosition);
+      if (
+        this.checkChecker.isChecked({
+          color: king.color,
+          opponentMoves: params.opponentCurrentMoves ?? [],
+          board: params.board,
+        })
+      )
+        return;
+
+      const rookPosition = new Position(
+        BoardFile.a,
+        params.currentPosition.rank,
+      );
+      const rook = params.board.getPieceAt(rookPosition);
       if (!(rook instanceof Rook) || this.moveStack.hasMoved(rook)) return;
 
       let file = rookPosition.file + 1;
-      while (file < currentPosition.file) {
-        const intermediaryPosition = new Position(file, currentPosition.rank);
-        if (board.getPieceAt(intermediaryPosition)) return;
+      while (file < params.currentPosition.file) {
+        const intermediaryPosition = new Position(
+          file,
+          params.currentPosition.rank,
+        );
+        if (params.board.getPieceAt(intermediaryPosition)) return;
         file++;
       }
+
+      const intermediaryMove = new Move(
+        params.currentPosition,
+        new Position(
+          params.currentPosition.file - 1,
+          params.currentPosition.rank,
+        ),
+      );
+
+      const testBoard = this.moveTester.play(intermediaryMove);
+      if (
+        this.checkChecker.isChecked({
+          color: king.color,
+          opponentMoves: params.opponentCurrentMoves ?? [],
+          board: testBoard,
+        })
+      )
+        return;
+
       return new Move(
-        currentPosition,
-        new Position(currentPosition.file - 2, currentPosition.rank),
+        params.currentPosition,
+        new Position(
+          params.currentPosition.file - 2,
+          params.currentPosition.rank,
+        ),
       ).with(
         new Move(
           rookPosition,
-          new Position(currentPosition.file - 1, currentPosition.rank),
+          new Position(
+            params.currentPosition.file - 1,
+            params.currentPosition.rank,
+          ),
           rook,
         ),
       );
@@ -42,24 +95,63 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
 
     const castleShort = (): Move | undefined => {
       if (this.moveStack.hasMoved(king)) return;
+      if (
+        this.checkChecker.isChecked({
+          color: king.color,
+          opponentMoves: params.opponentCurrentMoves ?? [],
+          board: params.board,
+        })
+      )
+        return;
 
-      const rookPosition = new Position(BoardFile.h, currentPosition.rank);
-      const rook = board.getPieceAt(rookPosition);
+      const rookPosition = new Position(
+        BoardFile.h,
+        params.currentPosition.rank,
+      );
+      const rook = params.board.getPieceAt(rookPosition);
       if (!(rook instanceof Rook) || this.moveStack.hasMoved(rook)) return;
 
       let file = rookPosition.file - 1;
-      while (file > currentPosition.file) {
-        const intermediaryPosition = new Position(file, currentPosition.rank);
-        if (board.getPieceAt(intermediaryPosition)) return;
+      while (file > params.currentPosition.file) {
+        const intermediaryPosition = new Position(
+          file,
+          params.currentPosition.rank,
+        );
+        if (params.board.getPieceAt(intermediaryPosition)) return;
         file--;
       }
+
+      const intermediaryMove = new Move(
+        params.currentPosition,
+        new Position(
+          params.currentPosition.file + 1,
+          params.currentPosition.rank,
+        ),
+      );
+
+      const testBoard = this.moveTester.play(intermediaryMove);
+      if (
+        this.checkChecker.isChecked({
+          color: king.color,
+          opponentMoves: params.opponentCurrentMoves ?? [],
+          board: testBoard,
+        })
+      )
+        return;
+
       return new Move(
-        currentPosition,
-        new Position(currentPosition.file + 2, currentPosition.rank),
+        params.currentPosition,
+        new Position(
+          params.currentPosition.file + 2,
+          params.currentPosition.rank,
+        ),
       ).with(
         new Move(
           rookPosition,
-          new Position(currentPosition.file + 1, currentPosition.rank),
+          new Position(
+            params.currentPosition.file + 1,
+            params.currentPosition.rank,
+          ),
           rook,
         ),
       );
@@ -76,10 +168,10 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
       moveHelper.moveDiagonalDownLeft,
     ]
       .map((direction) => {
-        const newPosition = direction(currentPosition);
+        const newPosition = direction(params.currentPosition);
         if (!newPosition) return;
-        const move = new Move(currentPosition, newPosition, king);
-        const pieceInWay = board.getPieceAt(newPosition);
+        const move = new Move(params.currentPosition, newPosition, king);
+        const pieceInWay = params.board.getPieceAt(newPosition);
         if (pieceInWay) {
           if (king.isOpponent(pieceInWay)) {
             return move.with(new Move(newPosition, undefined, pieceInWay));
