@@ -2,19 +2,19 @@ import { Board } from '../../../models/board';
 import { Move } from '../../../models/move';
 import { Rook } from '../../../models/pieces/rook';
 import { Position } from '../../../models/position';
-import { AbstractMoveGeneratorService } from './abstract-move-generator.service';
+import { AbstractMoveGeneratorStrategy } from './abstract-move-generator.strategy';
 
-export class RookMoveGeneratorServcie extends AbstractMoveGeneratorService<Rook> {
+export class RookMoveGeneratorStrategy extends AbstractMoveGeneratorStrategy<Rook> {
   constructor() {
     super(Rook);
   }
 
-  override possibleNewPositions(params: {
-    currentPosition: Position;
+  override generateMoves(params: {
+    position: Position;
     board: Board;
   }): Array<Move> {
     const rook: Rook = this.getValidPiece(
-      params.currentPosition,
+      params.position,
       params.board,
     ) as Rook;
     const moveHelper = this.moveHelperContext.getMoveHelper(rook.color);
@@ -26,7 +26,7 @@ export class RookMoveGeneratorServcie extends AbstractMoveGeneratorService<Rook>
       moveHelper.moveRight,
     ]
       .map((direction) =>
-        this.moveStraightLine(params.currentPosition, params.board, direction),
+        this.moveStraightLine(params.position, params.board, direction),
       )
       .flat();
   }

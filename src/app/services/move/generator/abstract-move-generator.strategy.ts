@@ -8,13 +8,13 @@ import { Direction } from '../../../util/move/move-helper';
 import { Position } from '../../../models/position';
 import { Board } from '../../../models/board';
 
-export abstract class AbstractMoveGeneratorService<P extends Piece> {
+export abstract class AbstractMoveGeneratorStrategy<P extends Piece> {
   protected moveStack = inject(MoveStack);
   protected moveHelperContext = inject(MoveHelperContext);
 
   constructor(public pieceType: new (color: Color) => P) {}
 
-  abstract possibleNewPositions(params: {currentPosition: Position, board: Board, opponentCurrentMoves: Array<Move> | undefined}): Array<Move>;
+  abstract generateMoves(params: {position: Position, board: Board, opponentMoves: Array<Move> | undefined}): Array<Move>;
 
   protected getValidPiece(currentPosition: Position, board: Board): Piece {
     const piece = this.getPiece(currentPosition, board);

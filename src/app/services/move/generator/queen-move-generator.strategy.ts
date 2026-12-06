@@ -2,19 +2,19 @@ import { Board } from '../../../models/board';
 import { Move } from '../../../models/move';
 import { Queen } from '../../../models/pieces/queen';
 import { Position } from '../../../models/position';
-import { AbstractMoveGeneratorService } from './abstract-move-generator.service';
+import { AbstractMoveGeneratorStrategy } from './abstract-move-generator.strategy';
 
-export class QueenMoveGeneratorServcie extends AbstractMoveGeneratorService<Queen> {
+export class QueenMoveGeneratorStrategy extends AbstractMoveGeneratorStrategy<Queen> {
   constructor() {
     super(Queen);
   }
 
-  override possibleNewPositions(params: {
-    currentPosition: Position;
+  override generateMoves(params: {
+    position: Position;
     board: Board;
   }): Array<Move> {
     const queen: Queen = this.getValidPiece(
-      params.currentPosition,
+      params.position,
       params.board,
     ) as Queen;
     const moveHelper = this.moveHelperContext.getMoveHelper(queen.color);
@@ -30,7 +30,7 @@ export class QueenMoveGeneratorServcie extends AbstractMoveGeneratorService<Quee
       moveHelper.moveDiagonalDownLeft,
     ]
       .map((direction) =>
-        this.moveStraightLine(params.currentPosition, params.board, direction),
+        this.moveStraightLine(params.position, params.board, direction),
       )
       .flat();
   }

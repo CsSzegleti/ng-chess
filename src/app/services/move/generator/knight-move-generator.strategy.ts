@@ -3,18 +3,19 @@ import { Move } from '../../../models/move';
 import { Knight } from '../../../models/pieces/knight';
 import { Position } from '../../../models/position';
 import { Direction } from '../../../util/move/move-helper';
-import { AbstractMoveGeneratorService } from './abstract-move-generator.service';
+import { AbstractMoveGeneratorStrategy } from './abstract-move-generator.strategy';
 
-export class KnightMoveGeneratorService extends AbstractMoveGeneratorService<Knight> {
+export class KnightMoveGeneratorStrategy extends AbstractMoveGeneratorStrategy<Knight> {
   constructor() {
     super(Knight);
   }
-  override possibleNewPositions(params: {
-    currentPosition: Position;
+
+  override generateMoves(params: {
+    position: Position;
     board: Board;
   }): Array<Move> {
     const knight: Knight = this.getValidPiece(
-      params.currentPosition,
+      params.position,
       params.board,
     );
     const moveHelper = this.moveHelperContext.getMoveHelper(knight.color);
@@ -22,7 +23,7 @@ export class KnightMoveGeneratorService extends AbstractMoveGeneratorService<Kni
     const moveInSequence = (
       ...directions: Direction[]
     ): Position | undefined => {
-      let newPosition: Position | undefined = params.currentPosition;
+      let newPosition: Position | undefined = params.position;
 
       let i = 0;
       while (i < directions.length && newPosition) {
@@ -49,13 +50,13 @@ export class KnightMoveGeneratorService extends AbstractMoveGeneratorService<Kni
     ]
       .map((seq) => {
         const newPosition = moveInSequence(...seq);
-        const move = new Move(params.currentPosition, newPosition, knight);
+        const move = new Move(params.position, newPosition, knight);
         const destinationPiece = params.board.getPieceAt(newPosition);
 
         return destinationPiece
           ? move.with(new Move(newPosition, undefined, destinationPiece))
           : move;
       })
-      .filter((position) => !!position);
+      .filter((move) => !!move.to);
   }
 }

@@ -2,23 +2,16 @@ import {
   Component,
   ChangeDetectionStrategy,
   inject,
-  signal,
   computed,
   AfterViewInit,
   OnInit,
   model,
 } from '@angular/core';
 import { BoardComponent } from '../board/board.component';
-import { MoveGeneratorContext } from '../../services/move/generator/move-generator-context';
-import { Board } from '../../models/board';
 import { Position } from '../../models/position';
 import { Move } from '../../models/move';
-import { Piece } from '../../models/pieces/piece';
-import { MoveExecutorService } from '../../services/move/executor/move-executor.service';
-import { MoveStack } from '../../models/move-stack';
-import { Player } from '../../models/player';
-import { Color } from '../../enums/color';
-import { BoardInitializerService } from '../../services/board-initializer.service';
+import { GameService } from '../../services/game.service';
+import { PossibleMoveStore } from '../../services/move/possible-move-store';
 
 @Component({
   selector: 'app-game',
@@ -28,62 +21,31 @@ import { BoardInitializerService } from '../../services/board-initializer.servic
   styleUrl: './game.component.scss',
 })
 export class GameComponent implements OnInit, AfterViewInit {
-  moveGeneratorProvider = inject(MoveGeneratorContext);
-  moveExecutor = inject(MoveExecutorService);
-  moveStack = inject(MoveStack);
-  boardInitializer = inject(BoardInitializerService);
-
-  private players = [new Player(Color.light), new Player(Color.dark)];
-
-  private currentPlayerIdx = signal(0);
-
-  protected currentPlayer = computed(
-    () => this.players[this.currentPlayerIdx()],
-  );
-
-  protected board = new Board();
+  gameService = inject(GameService);
+  possibleMoveStore = inject(PossibleMoveStore);
   selectedPosition = model<Position | undefined>(undefined);
-  possibleMoves: Map<Piece, Array<Move>> = new Map();
 
   movesForPosition = computed(() => {
-    const activePiece = this.board.getPieceAt(this.selectedPosition());
+    const activePiece = this.gameService.board.getPieceAt(
+      this.selectedPosition(),
+    );
     if (!activePiece) return [];
 
-    return this.possibleMoves.get(activePiece) ?? [];
+    return (
+      this.possibleMoveStore.get(activePiece.color)().get(activePiece) ?? []
+    );
   });
 
   constructor() {}
 
-  ngOnInit(): void {
-    this.boardInitializer.init(this.board);
-  }
+  ngOnInit(): void {}
 
   ngAfterViewInit(): void {
-    this.updatePossibleMoves();
-  }
-
-  private updatePossibleMoves() {
-    this.possibleMoves = new Map();
-    this.board.tiles.forEach((tile, index) => {
-      const piece = tile.piece;
-      if (piece && piece.color === this.currentPlayer().color) {
-        this.possibleMoves.set(
-          tile.piece!,
-          this.moveGeneratorProvider.getValidMoves(Position.from(index), this.board),
-        );
-      }
-    });
+    this.gameService.newGame();
   }
 
   protected onMoveSelect(move: Move) {
-    this.moveExecutor.execute(move, this.board);
+    this.gameService.executeMove(move);
     this.selectedPosition.set(undefined);
-    this.moveStack.push(move);
-    this.nextPlayer();
-  }
-
-  private nextPlayer() {
-    this.currentPlayerIdx.update((value) => (value + 1) % this.players.length);
-    this.updatePossibleMoves();
   }
 }

@@ -4,12 +4,12 @@ import { Move } from '../../../models/move';
 import { King } from '../../../models/pieces/king';
 import { Rook } from '../../../models/pieces/rook';
 import { Position } from '../../../models/position';
-import { AbstractMoveGeneratorService } from './abstract-move-generator.service';
 import { CheckCheckerService } from '../../check-checker.service';
 import { MoveTesterService } from '../executor/move-tester.service';
 import { inject } from '@angular/core';
+import { AbstractMoveGeneratorStrategy } from './abstract-move-generator.strategy';
 
-export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King> {
+export class KingMoveGeneratorStrategy extends AbstractMoveGeneratorStrategy<King> {
   protected checkChecker = inject(CheckCheckerService);
   protected moveTester = inject(MoveTesterService);
 
@@ -17,13 +17,13 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
     super(King);
   }
 
-  override possibleNewPositions(params: {
-    currentPosition: Position;
+  override generateMoves(params: {
+    position: Position;
     board: Board;
-    opponentCurrentMoves: Array<Move> | undefined;
+    opponentMoves: Array<Move> | undefined;
   }): Array<Move> {
     const king: King = this.getValidPiece(
-      params.currentPosition,
+      params.position,
       params.board,
     ) as King;
     const moveHelper = this.moveHelperContext.getMoveHelper(king.color);
@@ -34,7 +34,7 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
       if (
         this.checkChecker.isChecked({
           color: king.color,
-          opponentMoves: params.opponentCurrentMoves ?? [],
+          opponentMoves: params.opponentMoves ?? [],
           board: params.board,
         })
       )
@@ -42,26 +42,26 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
 
       const rookPosition = new Position(
         BoardFile.a,
-        params.currentPosition.rank,
+        params.position.rank,
       );
       const rook = params.board.getPieceAt(rookPosition);
       if (!(rook instanceof Rook) || this.moveStack.hasMoved(rook)) return;
 
       let file = rookPosition.file + 1;
-      while (file < params.currentPosition.file) {
+      while (file < params.position.file) {
         const intermediaryPosition = new Position(
           file,
-          params.currentPosition.rank,
+          params.position.rank,
         );
         if (params.board.getPieceAt(intermediaryPosition)) return;
         file++;
       }
 
       const intermediaryMove = new Move(
-        params.currentPosition,
+        params.position,
         new Position(
-          params.currentPosition.file - 1,
-          params.currentPosition.rank,
+          params.position.file - 1,
+          params.position.rank,
         ),
       );
 
@@ -69,24 +69,24 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
       if (
         this.checkChecker.isChecked({
           color: king.color,
-          opponentMoves: params.opponentCurrentMoves ?? [],
+          opponentMoves: params.opponentMoves ?? [],
           board: testBoard,
         })
       )
         return;
 
       return new Move(
-        params.currentPosition,
+        params.position,
         new Position(
-          params.currentPosition.file - 2,
-          params.currentPosition.rank,
+          params.position.file - 2,
+          params.position.rank,
         ),
       ).with(
         new Move(
           rookPosition,
           new Position(
-            params.currentPosition.file - 1,
-            params.currentPosition.rank,
+            params.position.file - 1,
+            params.position.rank,
           ),
           rook,
         ),
@@ -98,7 +98,7 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
       if (
         this.checkChecker.isChecked({
           color: king.color,
-          opponentMoves: params.opponentCurrentMoves ?? [],
+          opponentMoves: params.opponentMoves ?? [],
           board: params.board,
         })
       )
@@ -106,26 +106,26 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
 
       const rookPosition = new Position(
         BoardFile.h,
-        params.currentPosition.rank,
+        params.position.rank,
       );
       const rook = params.board.getPieceAt(rookPosition);
       if (!(rook instanceof Rook) || this.moveStack.hasMoved(rook)) return;
 
       let file = rookPosition.file - 1;
-      while (file > params.currentPosition.file) {
+      while (file > params.position.file) {
         const intermediaryPosition = new Position(
           file,
-          params.currentPosition.rank,
+          params.position.rank,
         );
         if (params.board.getPieceAt(intermediaryPosition)) return;
         file--;
       }
 
       const intermediaryMove = new Move(
-        params.currentPosition,
+        params.position,
         new Position(
-          params.currentPosition.file + 1,
-          params.currentPosition.rank,
+          params.position.file + 1,
+          params.position.rank,
         ),
       );
 
@@ -133,24 +133,24 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
       if (
         this.checkChecker.isChecked({
           color: king.color,
-          opponentMoves: params.opponentCurrentMoves ?? [],
+          opponentMoves: params.opponentMoves ?? [],
           board: testBoard,
         })
       )
         return;
 
       return new Move(
-        params.currentPosition,
+        params.position,
         new Position(
-          params.currentPosition.file + 2,
-          params.currentPosition.rank,
+          params.position.file + 2,
+          params.position.rank,
         ),
       ).with(
         new Move(
           rookPosition,
           new Position(
-            params.currentPosition.file + 1,
-            params.currentPosition.rank,
+            params.position.file + 1,
+            params.position.rank,
           ),
           rook,
         ),
@@ -168,9 +168,9 @@ export class KingMoveGeneratorServcie extends AbstractMoveGeneratorService<King>
       moveHelper.moveDiagonalDownLeft,
     ]
       .map((direction) => {
-        const newPosition = direction(params.currentPosition);
+        const newPosition = direction(params.position);
         if (!newPosition) return;
-        const move = new Move(params.currentPosition, newPosition, king);
+        const move = new Move(params.position, newPosition, king);
         const pieceInWay = params.board.getPieceAt(newPosition);
         if (pieceInWay) {
           if (king.isOpponent(pieceInWay)) {

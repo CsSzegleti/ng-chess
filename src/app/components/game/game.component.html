@@ -1,8 +1,8 @@
 <app-board
-  [board]="board"
+  [board]="gameService.board"
   [(selectedPosition)]="selectedPosition"
   (moveSelect)=onMoveSelect($event);
   [possibleMoves]=movesForPosition()
-  [activePlayer]=currentPlayer()
+  [activePlayer]=gameService.currentPlayer()
 >
 </app-board>
