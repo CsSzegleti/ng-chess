@@ -1,7 +1,8 @@
 <app-board
-  [tiles]="tiles"
-  [highlightedTileIdx]="highlightedTileIndex"
-  [markedTiles]="markedTileIndexes"
-  (highligtedTileIdxChange)="onHighlightedTileChange($event)"
+  [board]="gameService.board"
+  [(selectedPosition)]="selectedPosition"
+  (moveSelect)=onMoveSelect($event);
+  [possibleMoves]=movesForPosition()
+  [activePlayer]=gameService.currentPlayer()
 >
 </app-board>

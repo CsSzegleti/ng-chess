@@ -1,23 +1,65 @@
-import { Injectable } from '@angular/core';
+import {
+  computed,
+  effect,
+  EnvironmentInjector,
+  inject,
+  runInInjectionContext,
+  Service,
+  signal,
+} from '@angular/core';
+import { MoveGeneratorService } from './move/generator/move-generator.service';
+import { MoveExecutorService } from './move/executor/move-executor.service';
+import { MoveStack } from '../models/move-stack';
 import { Board } from '../models/board';
+import { Player } from '../models/player';
+import { Color } from '../enums/color';
+import { PossibleMoveStore } from './move/possible-move-store';
+import { Move } from '../models/move';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class GameService {
+  board = inject(Board);
+  private moveGenerator = inject(MoveGeneratorService);
+  private moveExecutor = inject(MoveExecutorService);
+  private moveStack = inject(MoveStack);
+  private environmentInjector = inject(EnvironmentInjector);
+  private possibleMoveStore = inject(PossibleMoveStore);
 
-  constructor() { }
+  private players = [new Player(Color.light), new Player(Color.dark)];
 
-  boardStates = new Array<Board>();
-  moveNumber = 0;
-  highlightedTileIdx? = undefined;
+  private currentPlayerIdx = signal(0);
 
-  newGame() {
-    this.boardStates = [new Board()]
-    this.boardStates[0].reset()
+  currentPlayer = computed(() => this.players[this.currentPlayerIdx()]);
+
+  constructor() {
+    effect(() => {
+      this.updateMovesFor(Color.invert(this.currentPlayer().color));
+      this.updateMovesFor(this.currentPlayer().color);
+    });
   }
 
-  public get currentState() {
-    return this.boardStates[this.moveNumber];
+  resetGame() {
+    runInInjectionContext(this.environmentInjector, () => {
+      this.board = inject(Board);
+    });
+  }
+
+  newGame() {
+    this.currentPlayerIdx.set(0);
+  }
+
+  executeMove(move: Move) {
+    this.moveExecutor.execute(move, this.board);
+    this.moveStack.push(move);
+    this.nextPlayer();
+  }
+
+  private nextPlayer() {
+    this.currentPlayerIdx.update((value) => (value + 1) % this.players.length);
+  }
+
+  private updateMovesFor(color: Color) {
+    const moves = this.moveGenerator.generateValidMovesFor(color, this.board);
+    this.possibleMoveStore.set(color, moves);
   }
 }

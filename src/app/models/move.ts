@@ -1,62 +1,22 @@
-import { Color } from "../enums/color"
-import { isOnLeft, isOnRight, isOnOpponentBase, isOnHomeBase } from "../services/board-utils";
+import { Piece } from './pieces/piece';
+import { Position } from './position';
 
-export interface Move {
-    getNewPosition: (position: number, color: Color) => number | undefined;
-};
+export class Move {
+  public other?: Move;
 
-export const moveUp: Move = {
-  getNewPosition: (position: number, color: Color) => {
-    if (isOnOpponentBase(position, color)) return;
+  constructor(
+    public from?: Position,
+    public to?: Position,
+    public piece?: Piece,
+  ) {}
 
-    return position + color * 8
+  with(move: Move): Move {
+    this.other = move;
+    return this;
   }
-};
 
-export const moveDiagonalUpLeft: Move = {
-  getNewPosition: (position: number, color: Color) => {
-    if (isOnLeft(position, color) || isOnOpponentBase(position, color)) return;
-
-    return position + color * 9;
-  },
-};
-
-export const moveDiagonalDownLeft: Move = {
-  getNewPosition: (position: number, color: Color) => {
-    if (isOnLeft(position, color) || isOnHomeBase(position, color)) return;
-
-    return position - color * 7;
-  },
-};
-
-export const moveDiagonalUpRight: Move = {
-  getNewPosition: (position: number, color: Color) => {
-    if (isOnRight(position, color) || isOnOpponentBase(position, color)) return;
-
-    return position + color * 7;
-  },
-};
-
-export const moveDiagonalDownRight: Move = {
-  getNewPosition: (position: number, color: Color) => {
-    if (isOnRight(position, color) || isOnHomeBase(position, color)) return;
-
-    return position - color * 9;
-  },
-};
-
-export const moveRight: Move = {
-  getNewPosition: (position: number, color: Color) => {
-    if (isOnRight(position, color)) return;
-
-    return position + color * 1;
-  },
+  toUCI(): string | undefined {
+    if (this.from == undefined || this.to == undefined) return;
+    return `${this.from.toString()}${this.to.toString()}`;
+  }
 }
-
-
-export const moveLeft: Move = {
-  getNewPosition: (position: number, color: Color) => {
-    if (isOnLeft(position, color)) return;
-    return position - color * 1;
-  },
-};

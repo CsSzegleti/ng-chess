@@ -1,84 +1,51 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Tile } from '../../models/tile';
-import { Color } from '../../enums/color';
-import { Bishop } from '../../models/pieces/bishop';
-import { King } from '../../models/pieces/king';
-import { Knight } from '../../models/pieces/knight';
-import { Pawn } from '../../models/pieces/pawn';
-import { Queen } from '../../models/pieces/queen';
-import { Rook } from '../../models/pieces/rook';
-import { BoardComponent } from "../board/board.component";
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  computed,
+  AfterViewInit,
+  OnInit,
+  model,
+} from '@angular/core';
+import { BoardComponent } from '../board/board.component';
+import { Position } from '../../models/position';
+import { Move } from '../../models/move';
 import { GameService } from '../../services/game.service';
-import { MoveParserProviderService } from '../../services/move/move-parser-provider.service';
+import { PossibleMoveStore } from '../../services/move/possible-move-store';
 
 @Component({
   selector: 'app-game',
   imports: [BoardComponent],
   templateUrl: './game.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './game.component.scss'
+  styleUrl: './game.component.scss',
 })
-export class GameComponent {
+export class GameComponent implements OnInit, AfterViewInit {
+  gameService = inject(GameService);
+  possibleMoveStore = inject(PossibleMoveStore);
+  selectedPosition = model<Position | undefined>(undefined);
 
-  constructor(
-    public gameService: GameService,
-    public moveParserProvider: MoveParserProviderService,
-  ) { }
+  movesForPosition = computed(() => {
+    const activePiece = this.gameService.board.getPieceAt(
+      this.selectedPosition(),
+    );
+    if (!activePiece) return [];
 
-  tiles: Array<Tile> = new Array(
-    new Tile(new Rook(Color.dark, 0)), new Tile(new Knight(Color.dark, 1)), new Tile(new Bishop(Color.dark, 2)), new Tile(new Queen(Color.dark, 3)), new Tile(new King(Color.dark, 4)), new Tile(new Bishop(Color.dark, 5)), new Tile(new Knight(Color.dark, 6)), new Tile(new Rook(Color.dark, 7)),
-    new Tile(new Pawn(Color.dark, 8)), new Tile(new Pawn(Color.dark, 9)), new Tile(new Pawn(Color.dark, 10)), new Tile(new Pawn(Color.dark, 11)), new Tile(new Pawn(Color.dark, 12)), new Tile(new Pawn(Color.dark, 13)), new Tile(new Pawn(Color.dark, 14)), new Tile(new Pawn(Color.dark, 15)),
-    new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(),
-    new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(),
-    new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(),
-    new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(), new Tile(),
-    new Tile(new Pawn(Color.light, 48)), new Tile(new Pawn(Color.light, 49)), new Tile(new Pawn(Color.light, 50)), new Tile(new Pawn(Color.light, 51)), new Tile(new Pawn(Color.light, 52)), new Tile(new Pawn(Color.light, 53)), new Tile(new Pawn(Color.light, 54)), new Tile(new Pawn(Color.light, 55)),
-    new Tile(new Rook(Color.light, 56)), new Tile(new Knight(Color.light, 57)), new Tile(new Bishop(Color.light, 58)), new Tile(new Queen(Color.light, 59)), new Tile(new King(Color.light, 60)), new Tile(new Bishop(Color.light, 61)), new Tile(new Knight(Color.light, 62)), new Tile(new Rook(Color.light, 63)),
-  );
+    return (
+      this.possibleMoveStore.get(activePiece.color)().get(activePiece) ?? []
+    );
+  });
 
-  highlightedTileIndex?: number = undefined;
+  constructor() {}
 
-  markedTileIndexes: Array<number> = []
+  ngOnInit(): void {}
 
-  onHighlightedTileChange(tileIndex: number) {
-    if (this.highlightedTileIndex === tileIndex) {
-      this.highlightedTileIndex = undefined;
-      this.markedTileIndexes = []
-      return;
-    }
-
-    if (!this.tiles[tileIndex].piece && !this.highlightedTileIndex) {
-      return;
-    }
-
-    if (!this.highlightedTileIndex) {
-      this.highlightedTileIndex = tileIndex;
-      const highlightedPiece = this.tiles[this.highlightedTileIndex].piece;
-
-      if (highlightedPiece) {
-        this.markedTileIndexes = this.moveParserProvider
-          .getMoveParserFor(highlightedPiece)
-          .possibleNewPosition(this.tiles, this.highlightedTileIndex);
-      }
-      return;
-    }
-
-
-    this.movePiece(this.highlightedTileIndex, tileIndex);
-    this.highlightedTileIndex = undefined
-    this.markedTileIndexes = []
+  ngAfterViewInit(): void {
+    this.gameService.newGame();
   }
 
-  private movePiece(fromIndex: number, toIndex: number) {
-    let fromTile = this.tiles[fromIndex];
-    let toTile = this.tiles[toIndex];
-
-    if (!fromTile.piece) {
-      return;
-    }
-
-    toTile.piece = fromTile.piece;
-    toTile.piece.position = toIndex;
-    fromTile.piece = undefined
+  protected onMoveSelect(move: Move) {
+    this.gameService.executeMove(move);
+    this.selectedPosition.set(undefined);
   }
 }
