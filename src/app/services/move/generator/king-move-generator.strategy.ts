@@ -40,29 +40,20 @@ export class KingMoveGeneratorStrategy extends AbstractMoveGeneratorStrategy<Kin
       )
         return;
 
-      const rookPosition = new Position(
-        BoardFile.a,
-        params.position.rank,
-      );
+      const rookPosition = new Position(BoardFile.a, params.position.rank);
       const rook = params.board.getPieceAt(rookPosition);
       if (!(rook instanceof Rook) || this.moveStack.hasMoved(rook)) return;
 
       let file = rookPosition.file + 1;
       while (file < params.position.file) {
-        const intermediaryPosition = new Position(
-          file,
-          params.position.rank,
-        );
+        const intermediaryPosition = new Position(file, params.position.rank);
         if (params.board.getPieceAt(intermediaryPosition)) return;
         file++;
       }
 
       const intermediaryMove = new Move(
         params.position,
-        new Position(
-          params.position.file - 1,
-          params.position.rank,
-        ),
+        new Position(params.position.file - 1, params.position.rank),
       );
 
       const testBoard = this.moveTester.play(intermediaryMove);
@@ -77,17 +68,11 @@ export class KingMoveGeneratorStrategy extends AbstractMoveGeneratorStrategy<Kin
 
       return new Move(
         params.position,
-        new Position(
-          params.position.file - 2,
-          params.position.rank,
-        ),
+        new Position(params.position.file - 2, params.position.rank),
       ).with(
         new Move(
           rookPosition,
-          new Position(
-            params.position.file - 1,
-            params.position.rank,
-          ),
+          new Position(params.position.file - 1, params.position.rank),
           rook,
         ),
       );
@@ -104,29 +89,20 @@ export class KingMoveGeneratorStrategy extends AbstractMoveGeneratorStrategy<Kin
       )
         return;
 
-      const rookPosition = new Position(
-        BoardFile.h,
-        params.position.rank,
-      );
+      const rookPosition = new Position(BoardFile.h, params.position.rank);
       const rook = params.board.getPieceAt(rookPosition);
       if (!(rook instanceof Rook) || this.moveStack.hasMoved(rook)) return;
 
       let file = rookPosition.file - 1;
       while (file > params.position.file) {
-        const intermediaryPosition = new Position(
-          file,
-          params.position.rank,
-        );
+        const intermediaryPosition = new Position(file, params.position.rank);
         if (params.board.getPieceAt(intermediaryPosition)) return;
         file--;
       }
 
       const intermediaryMove = new Move(
         params.position,
-        new Position(
-          params.position.file + 1,
-          params.position.rank,
-        ),
+        new Position(params.position.file + 1, params.position.rank),
       );
 
       const testBoard = this.moveTester.play(intermediaryMove);
@@ -141,17 +117,11 @@ export class KingMoveGeneratorStrategy extends AbstractMoveGeneratorStrategy<Kin
 
       return new Move(
         params.position,
-        new Position(
-          params.position.file + 2,
-          params.position.rank,
-        ),
+        new Position(params.position.file + 2, params.position.rank),
       ).with(
         new Move(
           rookPosition,
-          new Position(
-            params.position.file + 1,
-            params.position.rank,
-          ),
+          new Position(params.position.file + 1, params.position.rank),
           rook,
         ),
       );

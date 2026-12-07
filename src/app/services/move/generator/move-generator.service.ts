@@ -3,6 +3,7 @@ import {
   inject,
   runInInjectionContext,
   Service,
+  untracked,
 } from '@angular/core';
 import { MOVE_GENERATOR_TOKEN } from '../../../app.config';
 import { AbstractMoveGeneratorStrategy } from './abstract-move-generator.strategy';
@@ -14,6 +15,7 @@ import { Move } from '../../../models/move';
 import { Position } from '../../../models/position';
 import { CheckCheckerService } from '../../check-checker.service';
 import { MoveTesterService } from '../executor/move-tester.service';
+import { PossibleMoveStore } from '../possible-move-store';
 
 @Service()
 export class MoveGeneratorService {
@@ -22,6 +24,7 @@ export class MoveGeneratorService {
   private moveGeneratorContext = inject(MoveGeneratorContext);
   private checkChecker = inject(CheckCheckerService);
   private moveTester = inject(MoveTesterService);
+  private possibleMoveStore = inject(PossibleMoveStore);
   private environmentInjector = inject(EnvironmentInjector);
 
   private setMoveGeneratorFor(piece: Piece) {
@@ -52,21 +55,21 @@ export class MoveGeneratorService {
     return moves;
   }
 
-  private getPossibleMovesFor(
-    color: Color,
-    board: Board,
-  ): Map<Piece, Array<Move>> {
+  private getPossibleMovesFor(params: {
+    color: Color;
+    board: Board;
+  }): Map<Piece, Array<Move>> {
     let moves: Map<Piece, Array<Move>> = new Map();
-    board.tiles.forEach((_, i) => {
+    params.board.tiles.forEach((_, i) => {
       const position = Position.from(i);
-      const piece = board.getPieceAt(position);
-      if (piece && piece.color === color) {
+      const piece = params.board.getPieceAt(position);
+      if (piece && piece.color === params.color) {
         this.setMoveGeneratorFor(piece);
         moves.set(
           piece,
           this.moveGeneratorContext.generateMoves({
             position,
-            board,
+            board: params.board,
             opponentMoves: undefined,
           }) ?? [],
         );
@@ -81,11 +84,17 @@ export class MoveGeneratorService {
     piece: Piece;
     board: Board;
   }): Array<Move> | undefined {
+    const opponentMoves = [
+      ...untracked(() =>
+        this.possibleMoveStore.get(Color.invert(params.piece.color))().values(),
+      ),
+    ].flat();
+
     this.setMoveGeneratorFor(params.piece);
     const moves = this.moveGeneratorContext.generateMoves({
       position: params.position,
       board: params.board,
-      opponentMoves: [].flat(),
+      opponentMoves,
     });
 
     if (!moves) return;
@@ -93,10 +102,10 @@ export class MoveGeneratorService {
     return moves.filter((move) => {
       const sandboxBoard = this.moveTester.play(move);
       const opponentMoves = [
-        ...this.getPossibleMovesFor(
-          Color.invert(params.piece.color),
-          sandboxBoard,
-        ).values(),
+        ...this.getPossibleMovesFor({
+          color: Color.invert(params.piece.color),
+          board: sandboxBoard,
+        }).values(),
       ].flat();
 
       return !this.checkChecker.isChecked({
